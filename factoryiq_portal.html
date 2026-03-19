@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexgile–FactoryIQ | Manufacturing Excellence Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2332;
+    --border: #1e2d42;
+    --accent: #00d4aa;
+    --accent2: #0099ff;
+    --accent3: #ff6b35;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --text: #e8edf5;
+    --muted: #6b7a99;
+    --subtle: #8892a4;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ===== LOGIN SCREEN ===== */
+  #login-screen {
+    background: var(--bg);
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .login-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 30%, rgba(0,212,170,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 70%, rgba(0,153,255,0.07) 0%, transparent 60%);
+  }
+  .login-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .login-card {
+    position: relative; z-index: 1;
+    width: 420px;
+    background: rgba(17,24,39,0.9);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 40px;
+    backdrop-filter: blur(20px);
+    animation: slideUp 0.6s cubic-bezier(0.22,1,0.36,1);
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .login-logo {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 32px;
+  }
+  .login-logo-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .login-logo-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; }
+  .login-logo-text span { color: var(--accent); }
+  .login-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 32px; }
+  .login-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 24px; margin-bottom: 8px; }
+  .login-desc { font-size: 13px; color: var(--subtle); margin-bottom: 32px; }
+  .form-group { margin-bottom: 20px; }
+  .form-label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .form-input {
+    width: 100%; padding: 12px 16px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+  }
+  .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,212,170,0.12); }
+  .role-select { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .role-btn {
+    padding: 10px 12px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--subtle); font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .role-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .role-btn.selected { background: rgba(0,212,170,0.1); border-color: var(--accent); color: var(--accent); }
+  .login-btn {
+    width: 100%; padding: 14px; margin-top: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 8px; color: #fff; font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .login-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .login-btn:active { transform: translateY(0); }
+
+  /* ===== DASHBOARD SCREEN ===== */
+  #dashboard-screen {
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  /* TOPNAV */
+  .topnav {
+    height: 56px; background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 24px; gap: 0;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; color: var(--text);
+    text-decoration: none; margin-right: 32px;
+  }
+  .nav-logo-icon {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center; font-size: 13px;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-tabs { display: flex; gap: 2px; flex: 1; }
+  .nav-tab {
+    padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 500;
+    color: var(--muted); cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    border: none; background: transparent;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface2); }
+  .nav-tab.active { color: var(--accent); background: rgba(0,212,170,0.08); }
+  .nav-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .nav-badge {
+    position: relative; width: 32px; height: 32px; border-radius: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-size: 14px; transition: border-color 0.2s;
+  }
+  .nav-badge:hover { border-color: var(--accent); }
+  .badge-dot {
+    position: absolute; top: 4px; right: 4px;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--accent3);
+    border: 1.5px solid var(--surface);
+  }
+  .nav-avatar {
+    width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+    background: linear-gradient(135deg, #6366f1, var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: #fff;
+  }
+  .nav-user-info { font-size: 12px; }
+  .nav-user-name { font-weight: 600; }
+  .nav-user-role { color: var(--muted); font-size: 11px; }
+  .logout-btn {
+    padding: 6px 14px; background: transparent; border: 1px solid var(--border);
+    border-radius: 6px; color: var(--muted); font-size: 12px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* MAIN LAYOUT */
+  .main-layout { display: flex; flex: 1; min-height: calc(100vh - 56px); }
+  .sidebar {
+    width: 220px; background: var(--surface); border-right: 1px solid var(--border);
+    padding: 20px 12px; display: flex; flex-direction: column; gap: 2px;
+    flex-shrink: 0;
+  }
+  .sidebar-section { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 8px 12px 4px; margin-top: 8px; }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+    border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--subtle);
+    transition: all 0.15s; border: none; background: transparent; text-align: left; width: 100%;
+  }
+  .sidebar-item:hover { color: var(--text); background: var(--surface2); }
+  .sidebar-item.active { color: var(--accent); background: rgba(0,212,170,0.08); }
+  .sidebar-item .icon { font-size: 15px; width: 18px; text-align: center; }
+  .sidebar-count {
+    margin-left: auto; font-size: 10px; font-weight: 700;
+    background: var(--accent3); color: #fff; padding: 2px 6px;
+    border-radius: 10px; font-family: 'DM Mono', monospace;
+  }
+
+  /* CONTENT AREA */
+  .content { flex: 1; padding: 28px 32px; overflow-y: auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* PAGE HEADER */
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; }
+  .page-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+  .page-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; border: none; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary { background: var(--accent); color: var(--bg); }
+  .btn-primary:hover { background: #00bfa0; }
+  .btn-ghost { background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* STAT CARDS */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; position: relative; overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .stat-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--card-color, var(--accent));
+  }
+  .stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; line-height: 1; }
+  .stat-delta { font-size: 12px; margin-top: 6px; }
+  .delta-up { color: var(--success); }
+  .delta-down { color: var(--danger); }
+  .delta-warn { color: var(--warn); }
+
+  /* SECTION CARD */
+  .section-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .section-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+  }
+  .card-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+  .card-action { font-size: 11px; color: var(--accent); cursor: pointer; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--muted); padding: 0 16px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 12px 16px; border-bottom: 1px solid rgba(30,45,66,0.6); color: var(--subtle); }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  tr:last-child td { border-bottom: none; }
+
+  /* STATUS PILLS */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.04em; font-family: 'DM Mono', monospace;
+  }
+  .pill-green { background: rgba(34,197,94,0.12); color: var(--success); }
+  .pill-yellow { background: rgba(245,158,11,0.12); color: var(--warn); }
+  .pill-red { background: rgba(239,68,68,0.12); color: var(--danger); }
+  .pill-blue { background: rgba(0,153,255,0.12); color: var(--accent2); }
+  .pill-teal { background: rgba(0,212,170,0.12); color: var(--accent); }
+  .pill-orange { background: rgba(255,107,53,0.12); color: var(--accent3); }
+  .pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  /* PROGRESS BAR */
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+
+  /* MINI CHART (CSS-only bar charts) */
+  .bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 60px; }
+  .bar {
+    flex: 1; border-radius: 4px 4px 0 0; min-width: 8px;
+    background: linear-gradient(180deg, var(--accent2) 0%, var(--accent) 100%);
+    opacity: 0.7; transition: opacity 0.2s; cursor: pointer;
+  }
+  .bar:hover { opacity: 1; }
+
+  /* ALERT ITEM */
+  .alert-item {
+    display: flex; align-items: flex-start; gap: 12px; padding: 12px 0;
+    border-bottom: 1px solid rgba(30,45,66,0.5);
+  }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-icon { font-size: 16px; margin-top: 2px; flex-shrink: 0; }
+  .alert-text { font-size: 13px; color: var(--subtle); }
+  .alert-text strong { color: var(--text); font-weight: 600; }
+  .alert-time { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+  /* PROGRAM LIST */
+  .program-row {
+    display: flex; align-items: center; gap: 16px; padding: 12px 0;
+    border-bottom: 1px solid rgba(30,45,66,0.5);
+  }
+  .program-row:last-child { border-bottom: none; }
+  .program-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .program-info { flex: 1; }
+  .program-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .program-meta { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: 'DM Mono', monospace; }
+  .program-progress { width: 100px; }
+
+  /* KPI ROW */
+  .kpi-row { display: flex; gap: 16px; margin-bottom: 12px; }
+  .kpi-item { flex: 1; background: var(--surface2); border-radius: 8px; padding: 14px; border: 1px solid var(--border); }
+  .kpi-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+  .kpi-value { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* GANTT-STYLE */
+  .gantt-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(30,45,66,0.4); }
+  .gantt-label { width: 120px; font-size: 12px; font-weight: 500; color: var(--subtle); flex-shrink: 0; }
+  .gantt-track { flex: 1; height: 20px; background: var(--surface2); border-radius: 4px; position: relative; overflow: hidden; }
+  .gantt-fill {
+    position: absolute; top: 0; height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; padding: 0 8px;
+    font-size: 10px; font-weight: 700; color: rgba(0,0,0,0.8); white-space: nowrap;
+  }
+  .gantt-milestone {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 10px; height: 10px; background: var(--warn); border-radius: 50%;
+    border: 2px solid var(--bg);
+  }
+
+  /* SUPPLY CHAIN */
+  .sc-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(30,45,66,0.4); }
+  .sc-row:last-child { border-bottom: none; }
+  .sc-supplier { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; }
+  .sc-lead { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--subtle); width: 60px; text-align: center; }
+  .sc-score { display: flex; align-items: center; gap: 6px; width: 100px; }
+  .sc-bar { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .sc-fill { height: 100%; border-radius: 3px; }
+
+  /* HEATMAP */
+  .heatmap { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+  .hm-cell {
+    aspect-ratio: 1; border-radius: 2px; cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .hm-cell:hover { transform: scale(1.3); }
+  .hm-0 { background: var(--surface2); }
+  .hm-1 { background: rgba(0,212,170,0.2); }
+  .hm-2 { background: rgba(0,212,170,0.4); }
+  .hm-3 { background: rgba(0,212,170,0.65); }
+  .hm-4 { background: var(--accent); }
+
+  /* RMA WORKFLOW */
+  .workflow-steps { display: flex; gap: 0; }
+  .wf-step {
+    flex: 1; padding: 14px 16px; position: relative;
+    background: var(--surface2); border: 1px solid var(--border);
+    text-align: center;
+  }
+  .wf-step:not(:last-child)::after {
+    content: '▶'; position: absolute; right: -12px; top: 50%;
+    transform: translateY(-50%); z-index: 1; color: var(--muted); font-size: 10px;
+  }
+  .wf-step.done { background: rgba(0,212,170,0.06); border-color: var(--accent); }
+  .wf-step.active { background: rgba(0,153,255,0.06); border-color: var(--accent2); }
+  .wf-icon { font-size: 20px; }
+  .wf-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; color: var(--muted); }
+  .wf-step.done .wf-label { color: var(--accent); }
+  .wf-step.active .wf-label { color: var(--accent2); }
+
+  /* ANALYTICS */
+  .analytics-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  .metric-list { display: flex; flex-direction: column; gap: 12px; }
+  .metric-item { display: flex; align-items: center; gap: 12px; }
+  .metric-label { flex: 1; font-size: 13px; color: var(--subtle); }
+  .metric-val { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--text); width: 50px; text-align: right; }
+  .metric-bar { width: 80px; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .metric-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+
+  /* NOTIFICATION PANEL */
+  .notif-panel {
+    display: none; position: fixed; top: 56px; right: 16px; width: 320px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    z-index: 200; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: dropIn 0.2s ease;
+  }
+  .notif-panel.open { display: block; }
+  @keyframes dropIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .notif-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .notif-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
+  .notif-close { cursor: pointer; color: var(--muted); font-size: 16px; }
+  .notif-item { padding: 12px 16px; border-bottom: 1px solid rgba(30,45,66,0.5); cursor: pointer; transition: background 0.15s; }
+  .notif-item:hover { background: var(--surface2); }
+  .notif-item:last-child { border-bottom: none; }
+  .notif-msg { font-size: 13px; color: var(--subtle); }
+  .notif-msg strong { color: var(--text); }
+  .notif-ts { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+  /* LOADING STATE */
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface2) 0%, var(--border) 50%, var(--surface2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* COLLAPSIBLE SIDEBAR */
+  @media (max-width: 1100px) {
+    .sidebar { width: 60px; }
+    .sidebar-item span:not(.icon) { display: none; }
+    .sidebar-section { display: none; }
+    .sidebar-count { display: none; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .section-grid { grid-template-columns: 1fr; }
+  }
+
+  /* INLINE SEARCH BAR */
+  .search-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; color: var(--muted);
+    transition: border-color 0.2s;
+  }
+  .search-bar:focus-within { border-color: var(--accent); }
+  .search-bar input { background: none; border: none; outline: none; color: var(--text); font-size: 13px; width: 200px; }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 300; align-items: center; justify-content: center; backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 32px; width: 500px; max-width: 95vw; animation: slideUp 0.3s ease;
+  }
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .modal-close { float: right; cursor: pointer; color: var(--muted); font-size: 20px; margin-top: -4px; }
+
+  /* DONUT CHART SVG */
+  .donut-wrap { display: flex; align-items: center; gap: 20px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--subtle); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="login-screen" class="screen active">
+  <div class="login-bg"></div>
+  <div class="login-grid"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">⚙️</div>
+      <div>
+        <div class="login-logo-text">Nexgile–<span>FactoryIQ</span></div>
+      </div>
+    </div>
+    <div class="login-sub">Manufacturing Excellence Portal</div>
+    <div class="login-title">Welcome back</div>
+    <div class="login-desc">Sign in to access your end-to-end manufacturing visibility dashboard.</div>
+
+    <div class="form-group">
+      <label class="form-label">Email address</label>
+      <input class="form-input" type="email" id="login-email" placeholder="you@company.com" value="admin@nexgile.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" id="login-password" placeholder="••••••••" value="password">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Access Role</label>
+      <div class="role-select">
+        <div class="role-btn selected" onclick="selectRole(this,'Admin')">Admin</div>
+        <div class="role-btn" onclick="selectRole(this,'Customer')">Customer Eng.</div>
+        <div class="role-btn" onclick="selectRole(this,'QualityEng')">Quality Eng.</div>
+        <div class="role-btn" onclick="selectRole(this,'SupplyChain')">Supply Chain</div>
+      </div>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign In to Portal →</button>
+  </div>
+</div>
+
+<!-- ===================== DASHBOARD ===================== -->
+<div id="dashboard-screen" class="screen">
+  <!-- TOPNAV -->
+  <nav class="topnav">
+    <a class="nav-logo" href="#"><div class="nav-logo-icon">⚙️</div>Nexgile–<span>FactoryIQ</span></a>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('overview',this)">Overview</button>
+      <button class="nav-tab" onclick="switchTab('programs',this)">Programs</button>
+      <button class="nav-tab" onclick="switchTab('production',this)">Production</button>
+      <button class="nav-tab" onclick="switchTab('quality',this)">Quality</button>
+      <button class="nav-tab" onclick="switchTab('supplychain',this)">Supply Chain</button>
+      <button class="nav-tab" onclick="switchTab('aftersales',this)">After-Sales</button>
+      <button class="nav-tab" onclick="switchTab('analytics',this)">Analytics</button>
+    </div>
+    <div class="nav-right">
+      <div class="search-bar"><span>🔍</span><input placeholder="Global search…"></div>
+      <div class="nav-badge" onclick="toggleNotif()">🔔<div class="badge-dot"></div></div>
+      <div class="nav-avatar" id="nav-avatar">AD</div>
+      <div class="nav-user-info">
+        <div class="nav-user-name" id="nav-user-name">Admin User</div>
+        <div class="nav-user-role" id="nav-user-role">Administrator</div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- NOTIFICATION PANEL -->
+  <div class="notif-panel" id="notif-panel">
+    <div class="notif-header"><span class="notif-title">Notifications</span><span class="notif-close" onclick="toggleNotif()">✕</span></div>
+    <div class="notif-item"><div class="notif-msg"><strong>NCR-2047</strong> – Defect escalated to CAPA on Line 3</div><div class="notif-ts">2 min ago</div></div>
+    <div class="notif-item"><div class="notif-msg"><strong>Cert Expiry</strong> – ISO 9001 cert expires in 14 days</div><div class="notif-ts">18 min ago</div></div>
+    <div class="notif-item"><div class="notif-msg"><strong>PO-8823</strong> – Supplier Acme delayed by 3 days</div><div class="notif-ts">1 hr ago</div></div>
+    <div class="notif-item"><div class="notif-msg"><strong>RMA-0441</strong> – New warranty claim submitted</div><div class="notif-ts">2 hr ago</div></div>
+    <div class="notif-item"><div class="notif-msg"><strong>ECO-112</strong> – BOM change approved, notify prod.</div><div class="notif-ts">3 hr ago</div></div>
+  </div>
+
+  <div class="main-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">Core</div>
+      <button class="sidebar-item active" onclick="switchTab('overview',null,this)"><span class="icon">🏠</span><span>Dashboard</span></button>
+      <button class="sidebar-item" onclick="switchTab('programs',null,this)"><span class="icon">📋</span><span>Programs</span></button>
+      <div class="sidebar-section">Operations</div>
+      <button class="sidebar-item" onclick="switchTab('production',null,this)"><span class="icon">🏭</span><span>Production</span></button>
+      <button class="sidebar-item" onclick="switchTab('quality',null,this)"><span class="icon">✅</span><span>Quality</span><span class="sidebar-count">3</span></button>
+      <button class="sidebar-item" onclick="switchTab('supplychain',null,this)"><span class="icon">🔗</span><span>Supply Chain</span></button>
+      <div class="sidebar-section">Service</div>
+      <button class="sidebar-item" onclick="switchTab('aftersales',null,this)"><span class="icon">🛠️</span><span>After-Sales</span><span class="sidebar-count">2</span></button>
+      <button class="sidebar-item" onclick="switchTab('analytics',null,this)"><span class="icon">📊</span><span>Analytics</span></button>
+      <div class="sidebar-section">Settings</div>
+      <button class="sidebar-item"><span class="icon">👥</span><span>Users & Roles</span></button>
+      <button class="sidebar-item"><span class="icon">🔔</span><span>Alerts</span></button>
+      <button class="sidebar-item"><span class="icon">⚙️</span><span>Settings</span></button>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="content">
+
+      <!-- ===== OVERVIEW TAB ===== -->
+      <div id="tab-overview" class="tab-panel active">
+        <div class="page-header">
+          <div><div class="page-title">Executive Overview</div><div class="page-sub">Real-time portfolio health across all sites & programs</div></div>
+          <div class="header-actions">
+            <button class="btn btn-ghost">📥 Export PDF</button>
+            <button class="btn btn-primary">+ New Program</button>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card" style="--card-color: var(--success)">
+            <div class="stat-label">Active Programs</div>
+            <div class="stat-value" style="color:var(--success)">24</div>
+            <div class="stat-delta delta-up">↑ 2 new this week</div>
+          </div>
+          <div class="stat-card" style="--card-color: var(--accent2)">
+            <div class="stat-label">On-Time Delivery</div>
+            <div class="stat-value" style="color:var(--accent2)">91.4%</div>
+            <div class="stat-delta delta-down">↓ 1.2% vs last month</div>
+          </div>
+          <div class="stat-card" style="--card-color: var(--warn)">
+            <div class="stat-label">Open NCRs / CAPAs</div>
+            <div class="stat-value" style="color:var(--warn)">17</div>
+            <div class="stat-delta delta-warn">⚠ 4 critical</div>
+          </div>
+          <div class="stat-card" style="--card-color: var(--accent3)">
+            <div class="stat-label">Pending RMAs</div>
+            <div class="stat-value" style="color:var(--accent3)">8</div>
+            <div class="stat-delta delta-up">↑ 3 new today</div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <!-- PROGRAM HEALTH -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Program Health</span>
+              <span class="card-action" onclick="switchTab('programs')">View all →</span>
+            </div>
+            <div class="card-body">
+              <div class="program-row">
+                <div class="program-dot" style="background:var(--success)"></div>
+                <div class="program-info">
+                  <div class="program-name">ADAS Module – Gen 5</div>
+                  <div class="program-meta">NPI · Site: Pune · Owner: R.Sharma</div>
+                </div>
+                <div class="program-progress">
+                  <div style="font-size:11px;color:var(--muted);text-align:right;margin-bottom:4px">78%</div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:78%;background:var(--success)"></div></div>
+                </div>
+                <span class="pill pill-green">GREEN</span>
+              </div>
+              <div class="program-row">
+                <div class="program-dot" style="background:var(--warn)"></div>
+                <div class="program-info">
+                  <div class="program-name">EV BMS Control Unit</div>
+                  <div class="program-meta">Production · Site: Hyderabad · Owner: P.Nair</div>
+                </div>
+                <div class="program-progress">
+                  <div style="font-size:11px;color:var(--muted);text-align:right;margin-bottom:4px">55%</div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:55%;background:var(--warn)"></div></div>
+                </div>
+                <span class="pill pill-yellow">YELLOW</span>
+              </div>
+              <div class="program-row">
+                <div class="program-dot" style="background:var(--danger)"></div>
+                <div class="program-info">
+                  <div class="program-name">Gateway ECU – Legacy</div>
+                  <div class="program-meta">R&D → NPI · Site: Chennai · Owner: K.Rao</div>
+                </div>
+                <div class="program-progress">
+                  <div style="font-size:11px;color:var(--muted);text-align:right;margin-bottom:4px">31%</div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:31%;background:var(--danger)"></div></div>
+                </div>
+                <span class="pill pill-red">RED</span>
+              </div>
+              <div class="program-row">
+                <div class="program-dot" style="background:var(--success)"></div>
+                <div class="program-info">
+                  <div class="program-name">Radar Sensor v3.1</div>
+                  <div class="program-meta">Production · Site: Pune · Owner: A.Mehta</div>
+                </div>
+                <div class="program-progress">
+                  <div style="font-size:11px;color:var(--muted);text-align:right;margin-bottom:4px">92%</div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:92%;background:var(--success)"></div></div>
+                </div>
+                <span class="pill pill-green">GREEN</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ALERTS FEED -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Live Alerts</span>
+              <span class="card-action">Mark all read</span>
+            </div>
+            <div class="card-body">
+              <div class="alert-item">
+                <div class="alert-icon">🔴</div>
+                <div>
+                  <div class="alert-text"><strong>Critical Path Delay</strong> – EV BMS milestone M7 overdue by 5d</div>
+                  <div class="alert-time">Today 09:14 · Production</div>
+                </div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-icon">🟡</div>
+                <div>
+                  <div class="alert-text"><strong>Quality Alert</strong> – Defect rate spike on Line 3 (AOI station 4)</div>
+                  <div class="alert-time">Today 08:52 · Quality</div>
+                </div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-icon">🔵</div>
+                <div>
+                  <div class="alert-text"><strong>Cert Renewal</strong> – ISO/TS 16949 due in 14 days for Pune site</div>
+                  <div class="alert-time">Yesterday · Compliance</div>
+                </div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-icon">🟠</div>
+                <div>
+                  <div class="alert-text"><strong>Inventory Low</strong> – Part #MC-4421 below min threshold (Site: HYD)</div>
+                  <div class="alert-time">Yesterday · Supply Chain</div>
+                </div>
+              </div>
+              <div class="alert-item">
+                <div class="alert-icon">🟢</div>
+                <div>
+                  <div class="alert-text"><strong>Shipment Delivered</strong> – PO-8819 from Supplier TechCorp received</div>
+                  <div class="alert-time">Mar 18 · Logistics</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM ROW -->
+        <div class="section-grid section-grid-3">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Output vs Plan (Wk 11)</span></div>
+            <div class="card-body">
+              <div class="bar-chart">
+                <div class="bar" style="height:65%"></div>
+                <div class="bar" style="height:80%"></div>
+                <div class="bar" style="height:72%"></div>
+                <div class="bar" style="height:90%"></div>
+                <div class="bar" style="height:55%"></div>
+                <div class="bar" style="height:88%"></div>
+                <div class="bar" style="height:75%;opacity:0.4"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:6px;">
+                <span style="font-size:10px;color:var(--muted)">Mon</span>
+                <span style="font-size:10px;color:var(--muted)">Tue</span>
+                <span style="font-size:10px;color:var(--muted)">Wed</span>
+                <span style="font-size:10px;color:var(--muted)">Thu</span>
+                <span style="font-size:10px;color:var(--muted)">Fri</span>
+                <span style="font-size:10px;color:var(--muted)">Sat</span>
+                <span style="font-size:10px;color:var(--muted)">Sun</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Quality Activity (7d)</span></div>
+            <div class="card-body">
+              <div class="heatmap" id="heatmap"></div>
+              <div style="display:flex;gap:6px;margin-top:10px;align-items:center;">
+                <span style="font-size:10px;color:var(--muted)">Low</span>
+                <div class="hm-cell hm-0" style="width:14px;height:14px;aspect-ratio:unset"></div>
+                <div class="hm-cell hm-1" style="width:14px;height:14px;aspect-ratio:unset"></div>
+                <div class="hm-cell hm-2" style="width:14px;height:14px;aspect-ratio:unset"></div>
+                <div class="hm-cell hm-3" style="width:14px;height:14px;aspect-ratio:unset"></div>
+                <div class="hm-cell hm-4" style="width:14px;height:14px;aspect-ratio:unset"></div>
+                <span style="font-size:10px;color:var(--muted)">High</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Site Capacity</span></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--subtle);margin-bottom:5px"><span>Pune</span><span>87%</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:87%;background:var(--warn)"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--subtle);margin-bottom:5px"><span>Hyderabad</span><span>62%</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:62%;background:var(--accent)"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--subtle);margin-bottom:5px"><span>Chennai</span><span>45%</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:45%;background:var(--accent2)"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--subtle);margin-bottom:5px"><span>Bangalore</span><span>91%</span></div>
+                  <div class="progress-bar"><div class="progress-fill" style="width:91%;background:var(--danger)"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PROGRAMS TAB ===== -->
+      <div id="tab-programs" class="tab-panel">
+        <div class="page-header">
+          <div><div class="page-title">Program / Project Tracking</div><div class="page-sub">R&D → NPI → Production portfolio view</div></div>
+          <div class="header-actions">
+            <button class="btn btn-ghost">🗂 Gantt View</button>
+            <button class="btn btn-primary">+ New Program</button>
+          </div>
+        </div>
+
+        <!-- Gantt Style -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header"><span class="card-title">ADAS Module Gen5 – Milestone Timeline</span><span class="card-action">Full Gantt →</span></div>
+          <div class="card-body">
+            <div class="gantt-row"><div class="gantt-label">Requirements</div><div class="gantt-track"><div class="gantt-fill" style="left:0;width:100%">100% ✓</div></div></div>
+            <div class="gantt-row"><div class="gantt-label">Design Review</div><div class="gantt-track"><div class="gantt-fill" style="left:0;width:100%">100% ✓</div></div></div>
+            <div class="gantt-row"><div class="gantt-label">Prototype</div><div class="gantt-track"><div class="gantt-fill" style="left:0;width:80%">80%</div><div class="gantt-milestone" style="left:82%"></div></div></div>
+            <div class="gantt-row"><div class="gantt-label">PPAP / FAI</div><div class="gantt-track"><div class="gantt-fill" style="left:0;width:40%;background:linear-gradient(90deg,var(--warn),#f59e0b88)">40%</div></div></div>
+            <div class="gantt-row"><div class="gantt-label">Production</div><div class="gantt-track"><div class="gantt-fill" style="left:0;width:10%;background:linear-gradient(90deg,var(--muted),#8892a444)">10%</div></div></div>
+          </div>
+        </div>
+
+        <!-- Program Table -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">All Programs</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Program</th><th>Phase</th><th>Site</th><th>Owner</th><th>Milestone</th><th>Health</th><th>Actions</th>
+              </tr></thead>
+              <tbody>
+                <tr><td style="color:var(--text);font-weight:600">ADAS Module Gen5</td><td>NPI</td><td>Pune</td><td>R. Sharma</td><td>Prototype Iteration 3</td><td><span class="pill pill-green">GREEN</span></td><td><button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">View</button></td></tr>
+                <tr><td style="color:var(--text);font-weight:600">EV BMS Control Unit</td><td>Production</td><td>Hyderabad</td><td>P. Nair</td><td>⚠ M7 Delayed 5d</td><td><span class="pill pill-yellow">YELLOW</span></td><td><button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">View</button></td></tr>
+                <tr><td style="color:var(--text);font-weight:600">Gateway ECU Legacy</td><td>R&D</td><td>Chennai</td><td>K. Rao</td><td>Design Review Pending</td><td><span class="pill pill-red">RED</span></td><td><button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">View</button></td></tr>
+                <tr><td style="color:var(--text);font-weight:600">Radar Sensor v3.1</td><td>Production</td><td>Pune</td><td>A. Mehta</td><td>Full Production Ramp</td><td><span class="pill pill-green">GREEN</span></td><td><button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">View</button></td></tr>
+                <tr><td style="color:var(--text);font-weight:600">Lidar Fusion Module</td><td>R&D</td><td>Bangalore</td><td>S. Iyer</td><td>Requirements Traceability</td><td><span class="pill pill-blue">IN REVIEW</span></td><td><button class="btn btn-ghost" style="padding:4px 10px;font-size:11px">View</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PRODUCTION TAB ===== -->
+      <div id="tab-production" class="tab-panel">
+        <div class="page-header">
+          <div><div class="page-title">Production Visibility</div><div class="page-sub">Multi-site real-time dashboards</div></div>
+          <div class="header-actions">
+            <button class="btn btn-ghost">📡 Live Feed</button>
+            <button class="btn btn-primary">+ Work Order</button>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-item"><div class="kpi-label">WIP Units</div><div class="kpi-value" style="color:var(--accent2)">2,841</div><div class="kpi-sub">Across all lines</div></div>
+          <div class="kpi-item"><div class="kpi-label">Yield Rate</div><div class="kpi-value" style="color:var(--success)">96.7%</div><div class="kpi-sub">↑ 0.4% shift</div></div>
+          <div class="kpi-item"><div class="kpi-label">Rework Rate</div><div class="kpi-value" style="color:var(--warn)">2.1%</div><div class="kpi-sub">↓ 0.3% shift</div></div>
+          <div class="kpi-item"><div class="kpi-label">Cycle Time</div><div class="kpi-value" style="color:var(--accent)">4.2m</div><div class="kpi-sub">Target: 4.0m</div></div>
+          <div class="kpi-item"><div class="kpi-label">Throughput/hr</div><div class="kpi-value" style="color:var(--text)">142</div><div class="kpi-sub">Line 1+2 combined</div></div>
+        </div>
+        <div class="section-grid">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Work Order Status – Pune</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>WO#</th><th>Product</th><th>Stage</th><th>Qty</th><th>Progress</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-family:'DM Mono',monospace;font-size:12px">WO-4421</td><td style="color:var(--text)">ADAS PCB</td><td>SMT Line 1</td><td>500</td><td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:82%;background:var(--success)"></div></div></td><td><span class="pill pill-green">ON TRACK</span></td></tr>
+                  <tr><td style="font-family:'DM Mono',monospace;font-size:12px">WO-4422</td><td style="color:var(--text)">EV BMS Board</td><td>Reflow</td><td>300</td><td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:55%;background:var(--warn)"></div></div></td><td><span class="pill pill-yellow">DELAYED</span></td></tr>
+                  <tr><td style="font-family:'DM Mono',monospace;font-size:12px">WO-4423</td><td style="color:var(--text)">Radar Sensor</td><td>Final Test</td><td>120</td><td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:95%;background:var(--accent)"></div></div></td><td><span class="pill pill-teal">COMPLETE</span></td></tr>
+                  <tr><td style="font-family:'DM Mono',monospace;font-size:12px">WO-4424</td><td style="color:var(--text)">Gateway ECU</td><td>AOI Inspection</td><td>200</td><td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:30%;background:var(--danger)"></div></div></td><td><span class="pill pill-red">BOTTLENECK</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">AOI / Inspection Results</span></div>
+            <div class="card-body">
+              <div class="metric-list">
+                <div class="metric-item"><span class="metric-label">Solder Bridges</span><div class="metric-bar"><div class="metric-fill" style="width:15%"></div></div><span class="metric-val" style="color:var(--success)">1.5%</span></div>
+                <div class="metric-item"><span class="metric-label">Missing Components</span><div class="metric-bar"><div class="metric-fill" style="width:8%"></div></div><span class="metric-val" style="color:var(--success)">0.8%</span></div>
+                <div class="metric-item"><span class="metric-label">Solder Insufficiency</span><div class="metric-bar"><div class="metric-fill" style="width:35%"></div></div><span class="metric-val" style="color:var(--warn)">3.5%</span></div>
+                <div class="metric-item"><span class="metric-label">Tombstone Defects</span><div class="metric-bar"><div class="metric-fill" style="width:5%"></div></div><span class="metric-val" style="color:var(--success)">0.5%</span></div>
+                <div class="metric-item"><span class="metric-label">X-Ray Voids</span><div class="metric-bar"><div class="metric-fill" style="width:22%"></div></div><span class="metric-val" style="color:var(--warn)">2.2%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== QUALITY TAB ===== -->
+      <div id="tab-quality" class="tab-panel">
+        <div class="page-header">
+          <div><div class="page-title">Quality Management & Compliance</div><div class="page-sub">NCR/CAPA, certifications, SPC, audit management</div></div>
+          <div class="header-actions">
+            <button class="btn btn-ghost">📄 Audit Bundle</button>
+            <button class="btn btn-primary">+ New NCR</button>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card" style="--card-color:var(--danger)"><div class="stat-label">Open NCRs</div><div class="stat-value" style="color:var(--danger)">11</div><div class="stat-delta delta-down">4 critical</div></div>
+          <div class="stat-card" style="--card-color:var(--warn)"><div class="stat-label">Open CAPAs</div><div class="stat-value" style="color:var(--warn)">6</div><div class="stat-delta delta-warn">2 overdue</div></div>
+          <div class="stat-card" style="--card-color:var(--accent)"><div class="stat-label">Cpk (avg)</div><div class="stat-value" style="color:var(--accent)">1.42</div><div class="stat-delta delta-up">↑ in spec</div></div>
+          <div class="stat-card" style="--card-color:var(--success)"><div class="stat-label">Certs Active</div><div class="stat-value" style="color:var(--success)">7</div><div class="stat-delta delta-warn">1 expiring</div></div>
+        </div>
+        <div class="section-grid">
+          <div class="card">
+            <div class="card-header"><span class="card-title">NCR / CAPA Tracker</span><span class="card-action">New NCR +</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Description</th><th>Stage</th><th>RCA</th><th>Due</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-family:'DM Mono',monospace;color:var(--accent2)">NCR-2047</td><td style="color:var(--text)">Solder void >25% on BGA</td><td>Containment</td><td>5-Why</td><td style="color:var(--danger)">Mar 20</td><td><span class="pill pill-red">CRITICAL</span></td></tr>
+                  <tr><td style="font-family:'DM Mono',monospace;color:var(--accent2)">NCR-2044</td><td style="color:var(--text)">Missing silkscreen</td><td>Root Cause</td><td>Fishbone</td><td>Mar 25</td><td><span class="pill pill-yellow">OPEN</span></td></tr>
+                  <tr><td style="font-family:'DM Mono',monospace;color:var(--accent2)">NCR-2039</td><td style="color:var(--text)">Dimensional OOT on Connector</td><td>Effectiveness</td><td>8D</td><td>Apr 2</td><td><span class="pill pill-blue">IN REVIEW</span></td></tr>
+                  <tr><td style="font-family:'DM Mono',monospace;color:var(--accent2)">CAPA-0088</td><td style="color:var(--text)">Reflow profile optimization</td><td>Closed</td><td>8D</td><td>Mar 15</td><td><span class="pill pill-green">CLOSED</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Certification Library</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Standard</th><th>Site</th><th>Expiry</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td style="color:var(--text);font-weight:500">ISO 9001:2015</td><td>Pune</td><td style="color:var(--danger)">Apr 2, 2026</td><td><span class="pill pill-yellow">EXPIRING</span></td></tr>
+                  <tr><td style="color:var(--text);font-weight:500">IATF 16949</td><td>Hyderabad</td><td>Jan 10, 2027</td><td><span class="pill pill-green">ACTIVE</span></td></tr>
+                  <tr><td style="color:var(--text);font-weight:500">NADCAP</td><td>Chennai</td><td>Sep 1, 2026</td><td><span class="pill pill-green">ACTIVE</span></td></tr>
+                  <tr><td style="color:var(--text);font-weight:500">AS9100D</td><td>Bangalore</td><td>Nov 30, 2026</td><td><span class="pill pill-green">ACTIVE</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SUPPLY CHAIN TAB ===== -->
+      <div id="tab-supplychain" class="tab-panel">
+        <div class="page-header">
+          <div><div class="page-title">Supply Chain & Materials</div><div class="page-sub">PO tracking, inventory, logistics, forecast collaboration</div></div>
+          <div class="header-actions">
+            <button class="btn btn-ghost">📦 Bulk PO Export</button>
+            <button class="btn btn-primary">+ New PO</button>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card" style="--card-color:var(--accent2)"><div class="stat-label">Open POs</div><div class="stat-value" style="color:var(--accent2)">34</div><div class="stat-delta">$2.4M total</div></div>
+          <div class="stat-card" style="--card-color:var(--warn)"><div class="stat-label">At Risk Deliveries</div><div class="stat-value" style="color:var(--warn)">5</div><div class="stat-delta delta-warn">3 critical parts</div></div>
+          <div class="stat-card" style="--card-color:var(--success)"><div class="stat-label">Inventory Health</div><div class="stat-value" style="color:var(--success)">84%</div><div class="stat-delta delta-up">↑ above min</div></div>
+          <div class="stat-card" style="--card-color:var(--accent3)"><div class="stat-label">EOL Alerts</div><div class="stat-value" style="color:var(--accent3)">12</div><div class="stat-delta delta-warn">LTB required</div></div>
+        </div>
+        <div class="section-grid">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Supplier Scorecard</span></div>
+            <div class="card-body">
+              <div class="sc-row">
+                <div class="sc-supplier">TechCorp Electronics</div>
+                <div class="sc-lead">14d</div>
+                <div class="sc-score"><div class="sc-bar"><div class="sc-fill" style="width:92%;background:var(--success)"></div></div><span style="font-size:12px;font-family:'DM Mono',monospace">92</span></div>
+                <span class="pill pill-green">PREFERRED</span>
+              </div>
+              <div class="sc-row">
+                <div class="sc-supplier">Micro Systems Ltd</div>
+                <div class="sc-lead">21d</div>
+                <div class="sc-score"><div class="sc-bar"><div class="sc-fill" style="width:74%;background:var(--warn)"></div></div><span style="font-size:12px;font-family:'DM Mono',monospace">74</span></div>
+                <span class="pill pill-yellow">WATCH</span>
+              </div>
+              <div class="sc-row">
+                <div class="sc-supplier">Allied Components</div>
+                <div class="sc-lead">28d</div>
+                <div class="sc-score"><div class="sc-bar"><div class="sc-fill" style="width:58%;background:var(--danger)"></div></div><span style="font-size:12px;font-family:'DM Mono',monospace">58</span></div>
+                <span class="pill pill-red">AT RISK</span>
+              </div>
+              <div class="sc-row">
+                <div class="sc-supplier">Pinnacle Circuits</div>
+                <div class="sc-lead">10d</div>
+                <div class="sc-score"><div class="sc-bar"><div class="sc-fill" style="width:88%;background:var(--success)"></div></div><span style="font-size:12px;font-family:'DM Mono',monospace">88</span></div>
+                <span class="pill pill-green">PREFERRED</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Inventory Status</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Part #</th><th>Description</th><th>Stock</th><th>Min</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent2)">MC-4421</td><td style="color:var(--text)">BGA Processor</td><td>45</td><td>100</td><td><span class="pill pill-red">BELOW MIN</span></td></tr>
+                  <tr><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent2)">MC-4422</td><td style="color:var(--text)">MOSFET Driver</td><td>1200</td><td>500</td><td><span class="pill pill-green">OK</span></td></tr>
+                  <tr><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent2)">MC-4431</td><td style="color:var(--text)">CAN Transceiver</td><td>320</td><td>300</td><td><span class="pill pill-yellow">LOW</span></td></tr>
+                  <tr><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent2)">MC-9901</td><td style="color:var(--text)">Power Inductor</td><td>5600</td><td>1000</td><td><span class="pill pill-teal">AMPLE</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== AFTER-SALES TAB ===== -->
+      <div id="tab-aftersales" class="tab-panel">
+        <div class="page-header">
+          <div><div class="page-title">After-Sales Service</div><div class="page-sub">RMA, Repair, Warranty & Spare Parts</div></div>
+          <div class="header-actions">
+            <button class="btn btn-ghost">📋 Export Report</button>
+            <button class="btn btn-primary">+ New RMA</button>
+          </div>
+        </div>
+
+        <!-- RMA Workflow -->
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header"><span class="card-title">RMA-0441 – Active Workflow</span><span class="pill pill-orange" style="font-size:11px">IN REPAIR</span></div>
+          <div class="card-body">
+            <div class="workflow-steps">
+              <div class="wf-step done"><div class="wf-icon">📥</div><div class="wf-label">Intake</div></div>
+              <div class="wf-step done"><div class="wf-icon">🔍</div><div class="wf-label">Triage</div></div>
+              <div class="wf-step active"><div class="wf-icon">🔧</div><div class="wf-label">Repair</div></div>
+              <div class="wf-step"><div class="wf-icon">🧪</div><div class="wf-label">Final Test</div></div>
+              <div class="wf-step"><div class="wf-icon">📦</div><div class="wf-label">Outbound</div></div>
+              <div class="wf-step"><div class="wf-icon">✅</div><div class="wf-label">Closed</div></div>
+            </div>
+            <div style="margin-top:12px;padding:12px;background:var(--surface2);border-radius:8px;font-size:12px;color:var(--subtle)">
+              <strong style="color:var(--text)">Product:</strong> ADAS Module Gen4 &nbsp;|&nbsp;
+              <strong style="color:var(--text)">Customer:</strong> AutoVision GmbH &nbsp;|&nbsp;
+              <strong style="color:var(--text)">Reason:</strong> Signal loss on CAN bus &nbsp;|&nbsp;
+              <strong style="color:var(--text)">Warranty:</strong> <span class="pill pill-green" style="font-size:10px">COVERED</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <div class="card">
+            <div class="card-header"><span class="card-title">RMA Queue</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>RMA #</th><th>Product</th><th>Customer</th><th>Stage</th><th>Warranty</th></tr></thead>
+                <tbody>
+                  <tr><td style="font-family:'DM Mono',monospace;color:var(--accent2)">0441</td><td style="color:var(--text)">ADAS Module Gen4</td><td>AutoVision GmbH</td><td><span class="pill pill-blue">REPAIR</span></td><td><span class="pill pill-green">COVERED</span></td></tr>
+                  <tr><td style="font-family:'DM Mono',monospace;color:var(--accent2)">0440</td><td style="color:var(--text)">EV BMS Unit v2</td><td>EcoMotors Inc</td><td><span class="pill pill-yellow">TRIAGE</span></td><td><span class="pill pill-yellow">REVIEW</span></td></tr>
+                  <tr><td style="font-family:'DM Mono',monospace;color:var(--accent2)">0438</td><td style="color:var(--text)">Radar Sensor</td><td>Zephyr Mobility</td><td><span class="pill pill-teal">OUTBOUND</span></td><td><span class="pill pill-green">COVERED</span></td></tr>
+                  <tr><td style="font-family:'DM Mono',monospace;color:var(--accent2)">0435</td><td style="color:var(--text)">Gateway ECU</td><td>DriveLogic Ltd</td><td><span class="pill pill-green">CLOSED</span></td><td><span class="pill pill-red">EXPIRED</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Spare Parts Catalog</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Part</th><th>Compat.</th><th>Stock</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td style="color:var(--text)">CAN Transceiver Assy</td><td>Gen4/5</td><td>88</td><td><span class="pill pill-green">AVAILABLE</span></td></tr>
+                  <tr><td style="color:var(--text)">BGA Heatsink Kit</td><td>Gen5</td><td>12</td><td><span class="pill pill-yellow">LOW</span></td></tr>
+                  <tr><td style="color:var(--text)">Power Stage Module</td><td>BMS v2</td><td>0</td><td><span class="pill pill-red">OOS</span></td></tr>
+                  <tr><td style="color:var(--text)">Radar Antenna Board</td><td>v3.x</td><td>34</td><td><span class="pill pill-green">AVAILABLE</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ANALYTICS TAB ===== -->
+      <div id="tab-analytics" class="tab-panel">
+        <div class="page-header">
+          <div><div class="page-title">Analytics & Reporting</div><div class="page-sub">Executive dashboards, predictive insights, self-serve reports</div></div>
+          <div class="header-actions">
+            <button class="btn btn-ghost">📅 Schedule Export</button>
+            <button class="btn btn-primary">🔗 Share Report</button>
+          </div>
+        </div>
+        <div class="analytics-grid">
+          <div>
+            <div class="card" style="margin-bottom:20px">
+              <div class="card-header"><span class="card-title">Portfolio KPIs – Executive View</span></div>
+              <div class="card-body">
+                <div class="kpi-row">
+                  <div class="kpi-item"><div class="kpi-label">OTD</div><div class="kpi-value" style="color:var(--accent2)">91.4%</div><div class="kpi-sub">Target 95%</div></div>
+                  <div class="kpi-item"><div class="kpi-label">Capacity Util.</div><div class="kpi-value" style="color:var(--warn)">81%</div><div class="kpi-sub">All sites</div></div>
+                  <div class="kpi-item"><div class="kpi-label">Quality Index</div><div class="kpi-value" style="color:var(--success)">97.2</div><div class="kpi-sub">PPM: 420</div></div>
+                </div>
+                <div class="metric-list" style="margin-top:12px">
+                  <div class="metric-item"><span class="metric-label">Escaped Defects</span><div class="metric-bar" style="width:120px"><div class="metric-fill" style="width:20%;background:var(--success)"></div></div><span class="metric-val">0.2%</span></div>
+                  <div class="metric-item"><span class="metric-label">CAPA Closure Rate</span><div class="metric-bar" style="width:120px"><div class="metric-fill" style="width:75%;"></div></div><span class="metric-val">75%</span></div>
+                  <div class="metric-item"><span class="metric-label">Supplier OTD</span><div class="metric-bar" style="width:120px"><div class="metric-fill" style="width:88%;background:var(--success)"></div></div><span class="metric-val">88%</span></div>
+                  <div class="metric-item"><span class="metric-label">RMA Close Rate</span><div class="metric-bar" style="width:120px"><div class="metric-fill" style="width:82%;"></div></div><span class="metric-val">82%</span></div>
+                  <div class="metric-item"><span class="metric-label">Forecast Accuracy</span><div class="metric-bar" style="width:120px"><div class="metric-fill" style="width:90%;background:var(--success)"></div></div><span class="metric-val">90%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:20px">
+              <div class="card-header"><span class="card-title">Predictive Alerts</span></div>
+              <div class="card-body">
+                <div class="alert-item" style="padding:8px 0">
+                  <div class="alert-icon">🔮</div>
+                  <div><div class="alert-text"><strong>Delay Risk</strong> – EV BMS likely misses ship date (78% conf.)</div><div class="alert-time">Predictive · Supply signal</div></div>
+                </div>
+                <div class="alert-item" style="padding:8px 0">
+                  <div class="alert-icon">📉</div>
+                  <div><div class="alert-text"><strong>Quality Risk</strong> – Solder void trend on Line 2 (rising)</div><div class="alert-time">Predictive · SPC signal</div></div>
+                </div>
+                <div class="alert-item" style="padding:8px 0">
+                  <div class="alert-icon">📦</div>
+                  <div><div class="alert-text"><strong>Supply Disruption</strong> – Allied Components >30d lead time</div><div class="alert-time">Predictive · Inventory model</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Saved Reports</span></div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--surface2);border-radius:6px">
+                  <span style="font-size:12px;color:var(--text)">📊 Weekly Quality Digest</span>
+                  <span class="card-action" style="font-size:11px">Run →</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--surface2);border-radius:6px">
+                  <span style="font-size:12px;color:var(--text)">📦 Supply Chain Monthly</span>
+                  <span class="card-action" style="font-size:11px">Run →</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--surface2);border-radius:6px">
+                  <span style="font-size:12px;color:var(--text)">🏭 Production Efficiency</span>
+                  <span class="card-action" style="font-size:11px">Run →</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  let selectedRole = 'Admin';
+  const roleNames = {
+    'Admin': 'Admin User',
+    'Customer': 'Customer Engineer',
+    'QualityEng': 'Quality Engineer',
+    'SupplyChain': 'Supply Chain Manager'
+  };
+
+  function selectRole(el, role) {
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedRole = role;
+  }
+
+  function doLogin() {
+    const email = document.getElementById('login-email').value;
+    if (!email) { alert('Please enter email.'); return; }
+    document.getElementById('nav-user-name').textContent = roleNames[selectedRole] || 'User';
+    document.getElementById('nav-user-role').textContent = selectedRole;
+    document.getElementById('nav-avatar').textContent = roleNames[selectedRole].split(' ').map(w=>w[0]).join('').slice(0,2);
+    document.getElementById('login-screen').classList.remove('active');
+    document.getElementById('dashboard-screen').classList.add('active');
+    buildHeatmap();
+  }
+
+  function doLogout() {
+    document.getElementById('dashboard-screen').classList.remove('active');
+    document.getElementById('login-screen').classList.add('active');
+  }
+
+  function switchTab(name, navEl, sideEl) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    if (navEl) {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      navEl.classList.add('active');
+    }
+    if (sideEl) {
+      document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+      sideEl.classList.add('active');
+    }
+    // sync sidebar when nav tab clicked
+    if (navEl && !sideEl) {
+      const map = { overview: 0, programs: 1, production: 3, quality: 4, supplychain: 5, aftersales: 7, analytics: 8 };
+      document.querySelectorAll('.sidebar-item').forEach((item, idx) => {
+        item.classList.toggle('active', idx === map[name]);
+      });
+    }
+  }
+
+  function toggleNotif() {
+    const panel = document.getElementById('notif-panel');
+    panel.classList.toggle('open');
+  }
+
+  document.addEventListener('click', (e) => {
+    const panel = document.getElementById('notif-panel');
+    if (panel && panel.classList.contains('open')) {
+      if (!panel.contains(e.target) && !e.target.closest('.nav-badge')) {
+        panel.classList.remove('open');
+      }
+    }
+  });
+
+  function buildHeatmap() {
+    const hm = document.getElementById('heatmap');
+    if (!hm) return;
+    hm.innerHTML = '';
+    for (let i = 0; i < 28; i++) {
+      const v = Math.floor(Math.random() * 5);
+      const cell = document.createElement('div');
+      cell.className = `hm-cell hm-${v}`;
+      hm.appendChild(cell);
+    }
+  }
+</script>
+</body>
+</html>
